@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm install && npm --prefix presentation/ui install --include=dev",
+  "buildCommand": "npm --prefix presentation/ui run build",
+  "outputDirectory": "presentation/ui/dist",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    }
+  ]
+}

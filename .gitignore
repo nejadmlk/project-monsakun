@@ -1,0 +1,9 @@
+node_modules/
+presentation/ui/node_modules/
+presentation/ui/dist/
+.env
+.env.local
+.env.*.local
+.vercel
+*.log
+.DS_Store
