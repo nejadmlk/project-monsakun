@@ -35,10 +35,10 @@ Proyek **Monsakun** ini sudah dikonfigurasi untuk berjalan secara full-stack:
    - **PENTING**: Pastikan host-nya berakhiran **`.proxy.rlwy.net`** (publik), **BUKAN** `mysql.railway.internal`.
    - Kenapa? Karena Vercel berjalan di luar jaringan internal Railway, sehingga tidak bisa mengakses domain `.railway.internal`.
 
-> **Bagaimana dengan tabel dan 30 soal dari `data/monsakun_db.sql`?**
+> **Bagaimana dengan tabel dan 39 soal dari `data/monsakun_db.sql`?**
 > Anda **tidak wajib** meng-import file `.sql` secara manual. Saat API di Vercel (atau backend lokal) pertama kali menerima request ke `/api/*`, `data/initDb.js` akan otomatis:
 > 1. Membuat tabel `questions`, `student_rankings`, dan `teachers` jika belum ada.
-> 2. Mengisi 30 soal awal ke tabel `questions` jika tabel masih kosong.
+> 2. Mengisi 39 soal awal ke tabel `questions` (beserta data awal `student_rankings` dan `teachers`) jika tabel masih kosong.
 
 ---
 
@@ -55,7 +55,7 @@ Langkah ini sangat disarankan untuk memastikan URL database Railway valid sebelu
    MYSQL_URL=mysql://root:PASSWORD_ANDA@HOST.proxy.rlwy.net:PORT/railway
    ```
    *(Jangan lupa kembalikan `.env` ke setting lokal jika masih ingin pakai MySQL XAMPP nanti, dan jangan pernah commit `.env` ke GitHub.)*
-3. Jalankan script inisialisasi tabel & seed 30 soal:
+3. Jalankan script inisialisasi tabel & seed 39 soal:
    - Jika di PowerShell muncul error `npm.ps1 cannot be loaded`, gunakan `npm.cmd`:
    ```powershell
    npm.cmd run db:init
@@ -64,7 +64,7 @@ Langkah ini sangat disarankan untuk memastikan URL database Railway valid sebelu
    ```text
    Inisialisasi tabel dan seed soal berhasil.
    ```
-4. Anda juga bisa cek datanya langsung di dashboard Railway: klik service **MySQL** -> tab **Database** -> **Data**, lalu lihat tabel `questions` sudah berisi 30 baris soal.
+4. Anda juga bisa cek datanya langsung di dashboard Railway: klik service **MySQL** -> tab **Database** -> **Data**, lalu lihat tabel `questions` sudah berisi 39 baris soal.
 
 ---
 
@@ -128,7 +128,7 @@ Setelah Vercel menampilkan status **Ready** dan memberikan domain (misalnya `htt
    ```json
    {"status":"ok","database":"connected"}
    ```
-   *(Mengakses `/api/health` juga otomatis memicu pembuatan tabel dan seeding 30 soal jika belum dijalankan di Bagian 2.)*
+   *(Mengakses `/api/health` juga otomatis memicu pembuatan tabel dan seeding 39 soal jika belum dijalankan di Bagian 2.)*
 
 2. **Cek Halaman Aplikasi**:
    Buka `https://project-monsakun.vercel.app`:

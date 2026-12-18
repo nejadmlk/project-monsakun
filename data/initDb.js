@@ -1,12 +1,17 @@
 const pool = require('./config/db');
-const seedQuestions = require('./seedQuestions');
+const {
+  seedQuestions,
+  seedStudentRankings,
+  seedTeachers
+} = require('./seedQuestions');
 
 let initPromise = null;
 
 /**
- * Membuat tabel MySQL jika belum ada dan mengisi 30 soal awal bila tabel questions masih kosong.
+ * Membuat tabel MySQL jika belum ada dan mengisi data awal dari data/monsakun_db.sql
+ * bila tabel masih kosong (atau mengganti soal saat dipaksa via CLI --force).
  */
-async function runInitialization() {
+async function runInitialization({ forceQuestions = false } = {}) {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS questions (
       id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -38,10 +43,12 @@ async function runInitialization() {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
   `);
 
-  const [rows] = await pool.query('SELECT COUNT(*) AS total FROM questions');
-  const totalQuestions = Number(rows[0]?.total || 0);
+  if (forceQuestions) {
+    await pool.query('TRUNCATE TABLE questions');
+  }
 
-  if (totalQuestions === 0) {
+  const [qRows] = await pool.query('SELECT COUNT(*) AS total FROM questions');
+  if (Number(qRows[0]?.total || 0) === 0 && seedQuestions.length > 0) {
     const values = seedQuestions.map((q) => [
       q.id,
       q.grade,
@@ -54,6 +61,33 @@ async function runInitialization() {
     await pool.query(
       'INSERT IGNORE INTO questions (id, grade, level, prompt, cards, valid_combinations) VALUES ?',
       [values]
+    );
+  }
+
+  const [rRows] = await pool.query('SELECT COUNT(*) AS total FROM student_rankings');
+  if (Number(rRows[0]?.total || 0) === 0 && seedStudentRankings.length > 0) {
+    const rankingValues = seedStudentRankings.map((r) => [
+      r.id,
+      r.nama_murid,
+      r.level,
+      r.soal_benar,
+      r.skor,
+      r.waktu_update
+    ]);
+
+    await pool.query(
+      'INSERT IGNORE INTO student_rankings (id, nama_murid, level, soal_benar, skor, waktu_update) VALUES ?',
+      [rankingValues]
+    );
+  }
+
+  const [tRows] = await pool.query('SELECT COUNT(*) AS total FROM teachers');
+  if (Number(tRows[0]?.total || 0) === 0 && seedTeachers.length > 0) {
+    const teacherValues = seedTeachers.map((t) => [t.id, t.name]);
+
+    await pool.query(
+      'INSERT IGNORE INTO teachers (id, name) VALUES ?',
+      [teacherValues]
     );
   }
 }
@@ -73,9 +107,10 @@ function ensureDatabaseInitialized() {
 }
 
 if (require.main === module) {
-  ensureDatabaseInitialized()
+  const forceQuestions = process.argv.includes('--force');
+  runInitialization({ forceQuestions })
     .then(() => {
-      console.log('Inisialisasi tabel dan seed soal berhasil.');
+      console.log('Inisialisasi tabel dan seed data berhasil.');
       return pool.end();
     })
     .catch((err) => {
