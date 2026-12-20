@@ -2134,6 +2134,7 @@ const seedQuestions = [
   }
 ];
 
+// Data awal ranking murid dari data/monsakun_db.sql
 const seedStudentRankings = [
   {
     "id": 19,
@@ -2209,6 +2210,7 @@ const seedStudentRankings = [
   }
 ];
 
+// Data awal daftar guru dari data/monsakun_db.sql
 const seedTeachers = [
   {
     "id": 1,
@@ -2220,7 +2222,11 @@ const seedTeachers = [
   }
 ];
 
+// Mengekspor seedQuestions sebagai ekspor default modul
 module.exports = seedQuestions;
+// Mengekspor seedQuestions sebagai properti bernama
 module.exports.seedQuestions = seedQuestions;
+// Mengekspor data ranking murid awal
 module.exports.seedStudentRankings = seedStudentRankings;
+// Mengekspor data guru awal
 module.exports.seedTeachers = seedTeachers;
