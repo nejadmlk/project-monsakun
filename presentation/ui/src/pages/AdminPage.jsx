@@ -95,17 +95,6 @@ export default function AdminPage({ user, onOpenRanking, onLogout, onBackMenu })
     // Mendapatkan jumlah kartu kunci jawaban yang wajib diisi
     const expectedSlots = getSlotCountByLevel(parsedLevel);
 
-    // Mengecek validitas angka level (1, 2, atau 3)
-    if (![1, 2, 3].includes(parsedLevel)) {
-      // Menandai status sebagai error
-      setIsError(true);
-      // Menampilkan pesan peringatan pilihan level
-      setStatusMessage('Pilih tingkat kesulitan Level 1, 2, atau 3.');
-      // Menghentikan eksekusi fungsi
-      return;
-    // Menutup blok validasi level
-    }
-
     // Mengecek kelengkapan soal, pilihan, dan kunci jawaban
     if (!prompt.trim() || options.some((opt) => !opt.trim()) || !answerKey.trim()) {
       // Menandai status sebagai error
@@ -137,14 +126,10 @@ export default function AdminPage({ user, onOpenRanking, onLogout, onBackMenu })
 
     // Memastikan jumlah kombinasi kunci jawaban minimal 2
     if (rawCombos.length < 2) {
-      // Membuat contoh kombinasi pertama
-      const sample1 = Array.from({ length: expectedSlots }, (_, i) => `C${i + 1}`).join('');
-      // Membuat contoh kombinasi kedua dengan urutan awal dibalik
-      const sample2 = ['C2', 'C1', ...Array.from({ length: expectedSlots - 2 }, (_, i) => `C${i + 3}`)].join('');
       // Menandai status sebagai error
       setIsError(true);
       // Menampilkan pesan kewajiban minimal 2 kunci jawaban
-      setStatusMessage(`Kunci jawaban harus minimal 2 kombinasi dipisah koma (Contoh : ${sample1}, ${sample2}).`);
+      setStatusMessage(`Kunci jawaban harus minimal 2 kombinasi dipisah koma.`);
       // Menghentikan eksekusi fungsi
       return;
     // Menutup blok validasi minimal 2 kombinasi
@@ -166,16 +151,12 @@ export default function AdminPage({ user, onOpenRanking, onLogout, onBackMenu })
 
       // Mengecek kesesuaian jumlah dan rentang kode pada kombinasi saat ini
       if (!matches || matches.length !== expectedSlots || hasOutOfRangeCode) {
-        // Membuat contoh kombinasi pertama
-        const sample1 = Array.from({ length: expectedSlots }, (_, i) => `C${i + 1}`).join('');
-        // Membuat contoh kombinasi kedua
-        const sample2 = ['C2', 'C1', ...Array.from({ length: expectedSlots - 2 }, (_, i) => `C${i + 3}`)].join('');
         // Menandai status sebagai error
         setIsError(true);
         // Menampilkan pesan format kunci jawaban yang benar
         setStatusMessage(
           // Teks panduan jumlah dan rentang kode kartu
-          `Setiap kunci jawaban Level ${parsedLevel} harus ${expectedSlots} kartu dari C1–C${expectedOptions} (Contoh : ${sample1}, ${sample2}).`
+          `Setiap kunci jawaban Level ${parsedLevel} harus ${expectedSlots} kartu dari C1–C${expectedOptions}`
         // Menutup pemanggilan setStatusMessage
         );
         // Menghentikan eksekusi fungsi
